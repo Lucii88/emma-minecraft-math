@@ -98,7 +98,7 @@ const accepts = (w: Word) => [w.en, ...(w.accept ?? [])];
 const NO_ARTICLE: Record<string, string> = { paper: "It's paper.", bread: "It's bread.", milk: "It's milk.", chocolate: "It's chocolate.", cake: "It's cake.", sun: "It's the sun." };
 
 function whatsThis(rng: Rng, level: number): SaySpec {
-  const ok = (x: Word) => !!x.pic && x.topic !== 'cisla' && x.topic !== 'barvy' && x.en !== 'glasses' && (level >= 3 || x.level <= 2 || x.topic === 'hracky');
+  const ok = (x: Word) => !!x.pic && x.topic !== 'cisla' && x.topic !== 'barvy' && x.topic !== 'vlastnosti' && x.en !== 'glasses' && (level >= 3 || x.level <= 2 || x.topic === 'hracky');
   const w = pickWord(rng, level, ok);
   const model = NO_ARTICLE[w.en] ?? `It's ${article(w)} ${w.en}.`;
   return question(`this-${key(w.en)}`, "What's this?", model, accepts(w), [],

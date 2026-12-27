@@ -3,6 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { cards, missions, skills } from '../src/content/svet';
+import { HOUBA_FOTO } from '../src/content/svet/houbyFoto';
 import { MAP_POOLS, MISTA } from '../src/content/svet/mapa';
 import { buildItem, enumerateItems } from '../src/core/bank';
 import { gx } from '../src/core/gender';
@@ -29,6 +30,11 @@ const EXPECTED: Record<string, { levels: Level[]; ability: string; testLike?: st
     ability: 'znalosti',
     testLike: 'vedomosti',
     rvp: { 1: ['ČJS-3-4-02'], 2: ['ČJS-3-4-02'], 3: ['ČJS-3-4-02'], 4: ['ČJS-5-4-04'] },
+  },
+  'svet.houby': {
+    levels: [1, 2, 3],
+    ability: 'znalosti',
+    rvp: { 1: ['ČJS-3-4-02', 'ČJS-3-5-02'], 2: ['ČJS-3-4-02', 'ČJS-3-5-02'], 3: ['ČJS-3-4-02'] },
   },
   'svet.retezce': {
     levels: [2, 3, 4, 5],
@@ -1098,5 +1104,67 @@ describe('Ostrov světa – hraniční případy', () => {
     expect(labelsOf(ne)).not.toContain('Medvěd');
     const jinovatka = obdobi.find((i) => keyOf(i) === 'jinovatka')!;
     expect(jinovatka.prompt).toMatch(/mlhy/);
+  });
+});
+
+describe('Ostrov světa – houby', () => {
+  /** Nezávislá tabulka: vědecké jméno a jedlost podle učiva 2. ročníku. */
+  const DRUHY: Record<string, { taxon: string; jedla: boolean; jmeno: string }> = {
+    'muchomurka-cervena': { taxon: 'Amanita muscaria', jedla: false, jmeno: 'Muchomůrka červená' },
+    'muchomurka-zelena': { taxon: 'Amanita phalloides', jedla: false, jmeno: 'Muchomůrka zelená' },
+    'muchomurka-tygrovana': { taxon: 'Amanita pantherina', jedla: false, jmeno: 'Muchomůrka tygrovaná' },
+    'hrib-satan': { taxon: 'Rubroboletus satanas', jedla: false, jmeno: 'Hřib satan' },
+    lysohlavka: { taxon: 'Psilocybe semilanceata', jedla: false, jmeno: 'Lysohlávka' },
+    hrib: { taxon: 'Boletus edulis', jedla: true, jmeno: 'Hřib' },
+    bedla: { taxon: 'Macrolepiota procera', jedla: true, jmeno: 'Bedla' },
+    liska: { taxon: 'Cantharellus cibarius', jedla: true, jmeno: 'Liška' },
+    klouzek: { taxon: 'Suillus', jedla: true, jmeno: 'Klouzek' },
+  };
+  const FILES = new Set(Object.keys(import.meta.glob('../public/houby/*.jpg')).map((f) => f.split('/').pop()!));
+
+  it('fotky: u každého druhu aspoň dvě, soubory existují, žádný navíc, správný druh a licence s autorem', () => {
+    expect(Object.keys(HOUBA_FOTO).sort()).toEqual(Object.keys(DRUHY).sort());
+    const used = new Set<string>();
+    for (const [druh, fotky] of Object.entries(HOUBA_FOTO)) {
+      expect(fotky.length, druh).toBeGreaterThanOrEqual(2);
+      for (const f of fotky) {
+        used.add(f.file);
+        expect(FILES.has(f.file), f.file).toBe(true);
+        expect(f.file.startsWith(`${druh}-`), f.file).toBe(true);
+        expect(f.taxon.startsWith(DRUHY[druh]!.taxon), f.file).toBe(true);
+        expect(f.zdroj, f.file).toMatch(/^https:\/\/www\.inaturalist\.org\/observations\/\d+$/);
+        expect(['CC0', 'CC BY', 'CC BY-SA']).toContain(f.licence);
+        if (f.licence !== 'CC0') expect(f.autor.trim(), f.file).not.toBe('');
+      }
+    }
+    expect([...FILES].sort()).toEqual([...used].sort());
+  });
+
+  it('poznávání je i z fotek, části houby jen na kresbě a fotka neprozradí jméno', () => {
+    const items = itemsOf('svet.houby');
+    const fotky = items.filter((i) => i.visual?.type === 'houby' && i.visual.foto);
+    expect(fotky.length).toBeGreaterThan(20);
+    for (const druh of Object.keys(DRUHY)) expect(fotky.some((i) => i.visual?.type === 'houby' && i.visual.species.includes(druh as never)), druh).toBe(true);
+    for (const i of items) {
+      if (keyOf(i).startsWith('cast-')) expect(i.visual?.type === 'houby' && i.visual.foto, i.id).toBeFalsy();
+      const v = i.visual;
+      if (v?.type === 'houby' && v.foto) {
+        const foto = v.foto;
+        const texty = [...(v.labels ?? []), ...v.species.map((s, n) => HOUBA_FOTO[s][foto[n]!]!.autor)];
+        for (const t of texty) for (const d of Object.values(DRUHY)) expect(lc(t), i.id).not.toContain(lc(d.jmeno.split(' ')[0]!));
+      }
+    }
+  });
+
+  it('jedlé jsou přesně hřib, bedla, liška a klouzek – i na fotce', () => {
+    for (const i of itemsOf('svet.houby')) {
+      if (i.visual?.type !== 'houby' || i.visual.species.length !== 1 || !/^jedla-/.test(keyOf(i))) continue;
+      const druh = DRUHY[i.visual.species[0]!]!;
+      expect(correctLabel(i), i.id).toBe(druh.jedla ? 'Jedlá' : 'Jedovatá');
+    }
+    for (const i of itemsOf('svet.houby')) {
+      if (!/^jmeno-/.test(keyOf(i)) || i.visual?.type !== 'houby') continue;
+      expect(correctLabel(i), i.id).toBe(DRUHY[i.visual.species[0]!]!.jmeno);
+    }
   });
 });
