@@ -8,6 +8,7 @@ import { formatNumber } from '../../core/czech';
 import type { Cell, Move, Visual } from '../../core/types';
 import { Dragon, type DragonMood } from '../components/Dragon';
 import { CircuitsVisual } from './CircuitVisuals';
+import { HoubyVisual } from './HoubaVisuals';
 
 type GridVisual = Extract<Visual, { type: 'grid' }>;
 
@@ -395,6 +396,8 @@ export function renderWorldVisual(v: Visual): ReactNode | null {
       return <TableView {...v} />;
     case 'circuit':
       return <CircuitsVisual v={v} />;
+    case 'houby':
+      return <HoubyVisual v={v} />;
     default:
       return null;
   }

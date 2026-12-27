@@ -23,7 +23,7 @@ interface IslandContent {
 }
 
 const ISLANDS: IslandContent[] = [
-  { id: 'cisla', skills: cislaSkills, cards: cislaCards, missions: cislaMissions, perSkill: 2, total: [20, 30], fixes: 2 },
+  { id: 'cisla', skills: cislaSkills, cards: cislaCards, missions: cislaMissions, perSkill: 2, total: [20, 34], fixes: 2 },
   { id: 'slova', skills: slovaSkills, cards: slovaCards, missions: slovaMissions, perSkill: 2, total: [18, 26], fixes: 2 },
   { id: 'telo', skills: teloSkills, cards: teloCards, missions: teloMissions, perSkill: 3, total: [24, 30], fixes: 3 },
 ];

@@ -45,6 +45,44 @@ export const cards: KnowledgeCard[] = [
   },
 
   // -------------------------------------------------------------------------
+  // Násobilka 2, 3, 5 a 10
+  {
+    id: 'cisla.nasobilka.na-poradi-nezalezi',
+    skillId: 'cisla.nasobilka',
+    level: 2,
+    emoji: '🧱',
+    title: 'Tři řady po pěti',
+    text: '3 × 5 je totéž jako 5 × 3: tři řady po pěti kostičkách nebo pět řad po třech – vždycky je to 15 kostiček. Kdo umí 3 × 5, umí i 5 × 3.',
+  },
+  {
+    id: 'cisla.nasobilka.petky-na-hodinach',
+    skillId: 'cisla.nasobilka',
+    level: 3,
+    emoji: '🕒',
+    title: 'Pětky na hodinách',
+    text: 'Na ciferníku je dvanáct čísel a mezi dvěma sousedními uběhne velké ručičce 5 minut. Když velká ručička ukazuje na 4, je 4 × 5 = 20 minut po celé.',
+  },
+
+  // -------------------------------------------------------------------------
+  // Závorky
+  {
+    id: 'cisla.zavorky.zavorka-ma-prednost',
+    skillId: 'cisla.zavorky',
+    level: 2,
+    emoji: '🔢',
+    title: 'Závorka má přednost',
+    text: 'Co je v závorce, počítáme jako první. (10 − 5) − 3 jsou 2, ale 10 − (5 − 3) je 8. Stejná čísla, jen jinde závorka – a výsledek je jiný.',
+  },
+  {
+    id: 'cisla.zavorky.zkratka',
+    skillId: 'cisla.zavorky',
+    level: 3,
+    emoji: '✏️',
+    title: 'Závorky šetří slova',
+    text: 'Místo „od dvaceti odečti součet pěti a tří“ stačí napsat 20 − (5 + 3). Matematika je vlastně zkratkový jazyk: krátký zápis řekne totéž co dlouhá věta.',
+  },
+
+  // -------------------------------------------------------------------------
   // Čísla a číselná osa
   {
     id: 'cisla.cisla.indicke-cislice',

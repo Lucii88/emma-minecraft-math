@@ -3549,3 +3549,65 @@ h3 {
     white-space: nowrap;
   }
 }
+
+/* ---------- Houby ---------- */
+
+.houby {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+}
+.houba {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.houba-svg {
+  max-width: 100%;
+  height: auto;
+}
+.houby.several .houba-svg {
+  width: 150px;
+}
+@media (max-width: 420px) {
+  .houby.several .houba-svg {
+    width: 104px;
+  }
+}
+.houba-foto {
+  display: block;
+  width: 260px;
+  max-width: 100%;
+  height: 240px;
+  object-fit: cover;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 18%);
+  background: #e9e4d8;
+}
+.houby.several .houba-foto {
+  width: 150px;
+  height: 160px;
+}
+.houba-credit {
+  max-width: 260px;
+  margin-top: 3px;
+  font-size: 0.62rem;
+  line-height: 1.2;
+  color: var(--ink-soft);
+  text-align: center;
+}
+.houby.several .houba-credit {
+  max-width: 150px;
+}
+@media (max-width: 420px) {
+  .houby.several .houba-foto {
+    width: 128px;
+    height: 138px;
+  }
+  .houby.several .houba-credit {
+    max-width: 128px;
+    font-size: 0.55rem;
+  }
+}

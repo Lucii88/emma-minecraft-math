@@ -6,7 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { CARDS, ISLANDS, MISSIONS, SKILLS, SKILL_BY_ID } from '../src/content';
 import { ABILITY_LABELS, buildRadar } from '../src/core/radar';
 import { createRng } from '../src/core/rng';
-import { missionForSkill, nextItem, planDay } from '../src/core/planner';
+import { activeTests, missionForSkill, nextItem, planDay } from '../src/core/planner';
+import { NA_TEST } from '../src/content/natest';
 import { defaultProfile } from '../src/core/storage';
 import { TEST_LIKE_LABELS } from '../src/core/types';
 import { sweepSkill, validateCards, validateMissions } from './validate';
@@ -82,7 +83,8 @@ describe('napojení na plánovač a radar', () => {
   it('Dnešní let má tři mise a z každé se dají brát úlohy', () => {
     const profile = defaultProfile();
     for (let day = 0; day < 30; day++) {
-      const missions = planDay(profile);
+      // Mimo období testů (NA_TEST): běžný plán.
+      const missions = planDay(profile, new Date(2027, 2, 1 + day));
       expect(missions.map((m) => m.kind)).toEqual(['growth', 'review', 'choice']);
       for (const m of missions) {
         if (m.kind === 'choice') continue; // ostrov vybírá dítě
@@ -112,5 +114,63 @@ describe('napojení na plánovač a radar', () => {
     expect(r.islands.map((i) => i.island.id)).toEqual(ISLANDS.filter((i) => i.available && !i.optIn).map((i) => i.id));
     expect(r.extra).toEqual([]);
     expect(r.totals.answers).toBe(0);
+  });
+});
+
+describe('Na test: Dnešní let před testem ve škole', () => {
+  const school = () => {
+    const p = defaultProfile();
+    return { ...p, settings: { ...p.settings, schoolIsland: true } };
+  };
+  const testOf = (title: string) => NA_TEST.find((t) => t.title === title)!;
+
+  it('testy odkazují na existující dovednosti správného ostrova a mají platné datum', () => {
+    for (const t of NA_TEST) {
+      expect(t.until, t.title).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(Number.isNaN(new Date(`${t.until}T12:00:00`).getTime()), t.title).toBe(false);
+      for (const id of t.skillIds) expect(SKILL_BY_ID[id]?.island, `${t.title}: ${id}`).toBe(t.island);
+    }
+  });
+
+  it('bez Školního ostrova: mise na test je první, testy se po dnech střídají a rozvoj je jinde', () => {
+    const p = defaultProfile();
+    const seen = new Set<string>();
+    for (let d = 0; d < 8; d++) {
+      const plan = planDay(p, new Date(2026, 11, 27 + d, 10));
+      expect(plan.map((m) => m.kind)).toEqual(['growth', 'growth', 'choice']);
+      const test = NA_TEST.find((t) => t.title === plan[0]!.title);
+      expect(test, plan[0]!.title).toBeDefined();
+      expect(test!.island).not.toBe('skola');
+      expect(plan[0]!.skillIds.every((id) => test!.skillIds.includes(id))).toBe(true);
+      expect(plan[1]!.island).not.toBe(plan[0]!.island);
+      seen.add(test!.title);
+      for (let i = 0; i < plan[0]!.count; i++) expect(plan[0]!.skillIds).toContain(nextItem(p, plan[0]!, i, d * 10 + i).skillId);
+    }
+    expect([...seen].sort()).toEqual(['Houby na test', 'Násobilka a závorky']);
+  });
+
+  it('den testu ještě platí, den po něm už ne', () => {
+    const p = defaultProfile();
+    const houby = testOf('Houby na test');
+    const [y, m, d] = houby.until.split('-').map(Number) as [number, number, number];
+    expect(activeTests(p, new Date(y, m - 1, d, 20)).map((t) => t.title)).toContain(houby.title);
+    expect(activeTests(p, new Date(y, m - 1, d + 1, 8)).map((t) => t.title)).not.toContain(houby.title);
+    // po všech testech je plán zase běžný
+    expect(planDay(p, new Date(2027, 1, 15)).map((m) => m.kind)).toEqual(['growth', 'review', 'choice']);
+  });
+
+  it('se Školním ostrovem: angličtina jen ze slovíček na test, druhá mise na test, třetí podle dítěte', () => {
+    const p = school();
+    const words = testOf('Slovíčka na test');
+    for (let d = 0; d < 8; d++) {
+      const plan = planDay(p, new Date(2027, 0, 1 + d, 10));
+      expect(plan[0]!.island).toBe('skola');
+      expect(plan[0]!.title).toBe(words.title);
+      expect(plan[0]!.skillIds.every((id) => words.skillIds.includes(id))).toBe(true);
+      expect(NA_TEST.some((t) => t.title === plan[1]!.title && t.island !== 'skola')).toBe(true);
+      expect(plan[2]!.kind).toBe('choice');
+    }
+    // po testu angličtiny zase běžná angličtina
+    expect(planDay(p, new Date(2027, 0, 13, 10))[0]!.title).toBe('Angličtina');
   });
 });

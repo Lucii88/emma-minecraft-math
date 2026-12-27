@@ -1,6 +1,8 @@
 import type { SkillDef } from '../../core/types';
 import { scitani } from './scitani';
 import { nasobeni } from './nasobeni';
+import { nasobilka } from './nasobilka';
+import { zavorky } from './zavorky';
 import { cisla } from './cisla';
 import { slovni } from './slovni';
 import { zlomky } from './zlomky';
@@ -12,6 +14,8 @@ import { rady, vahy, ctverce } from './mozkolamy';
 export const skills: SkillDef[] = [
   scitani,
   nasobeni,
+  nasobilka,
+  zavorky,
   cisla,
   slovni,
   zlomky,

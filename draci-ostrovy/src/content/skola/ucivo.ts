@@ -7,7 +7,7 @@
 // americká), britské tvary se při psaní uznají také; malá písmena,
 // žádná jména ani údaje konkrétních lidí, škol či tříd.
 
-export type Topic = 'barvy' | 'cisla' | 'trida' | 'zvirata' | 'jidlo' | 'hracky' | 'telo' | 'obleceni' | 'domov';
+export type Topic = 'barvy' | 'cisla' | 'trida' | 'zvirata' | 'jidlo' | 'hracky' | 'telo' | 'obleceni' | 'domov' | 'rodina' | 'vlastnosti';
 
 export interface Word {
   /** Anglicky, malými písmeny. */
@@ -18,7 +18,7 @@ export interface Word {
   /** 1 = základ ze školy, 2 = celé školní učivo, 3 = navíc ke zkoušce. */
   level: 1 | 2 | 3;
   /** Lekce ze školy (u slov navíc chybí). */
-  unit?: 'hello' | 'school';
+  unit?: 'hello' | 'school' | 'body' | 'family' | 'farm';
   /** Obrázek (emoji), jen pokud je jednoznačný a funguje i na starším iPadu. */
   pic?: string;
   /** Barva vzorku (u barev). */
@@ -33,8 +33,8 @@ export interface Word {
   accept?: string[];
 }
 
-/** Lekce, které se ve škole právě probírají (na test). */
-export const CURRENT_UNITS: Word['unit'][] = ['hello', 'school'];
+/** Lekce, které se ve škole právě probírají (na test): třída a části těla. */
+export const CURRENT_UNITS: Word['unit'][] = ['school', 'body'];
 
 export const TOPIC_HINT: Record<Topic, string> = {
   barvy: 'Je to barva.',
@@ -46,6 +46,8 @@ export const TOPIC_HINT: Record<Topic, string> = {
   telo: 'Je to část těla.',
   obleceni: 'Je to oblečení.',
   domov: 'Je to něco z domova nebo z přírody.',
+  rodina: 'Je to někdo z rodiny.',
+  vlastnosti: 'Říká, jaký kdo je.',
 };
 
 const w = (en: string, cs: string, topic: Topic, level: Word['level'], extra: Partial<Word> = {}): Word => ({ en, cs, topic, level, ...extra });
@@ -81,7 +83,8 @@ export const WORDS: Word[] = [
   w('crayon', 'pastelka', 'trida', 1, { unit: 'school', pic: '🖍️' }),
   w('desk', 'lavice', 'trida', 1, { unit: 'school' }),
   w('pencil case', 'penál', 'trida', 1, { unit: 'school' }),
-  w('eraser', 'guma', 'trida', 1, { unit: 'school', accept: ['rubber'], an: true }),
+  w('rubber', 'guma', 'trida', 1, { unit: 'school', accept: ['eraser'] }),
+  w('eraser', 'guma', 'trida', 2, { unit: 'school', accept: ['rubber'], an: true }),
   w('teacher', 'učitel / učitelka', 'trida', 1, { unit: 'school', pic: '🧑‍🏫' }),
   w('classroom', 'třída (místnost)', 'trida', 2, { unit: 'school' }),
   w('board', 'tabule', 'trida', 2, { unit: 'school' }),
@@ -94,19 +97,31 @@ export const WORDS: Word[] = [
   w('wall', 'zeď', 'trida', 2, { unit: 'school' }),
   w('window', 'okno', 'trida', 2, { unit: 'school', pic: '🪟' }),
 
-  // Navíc ke zkoušce: zvířata
-  w('cat', 'kočka', 'zvirata', 3, { pic: '🐱' }),
-  w('dog', 'pes', 'zvirata', 3, { pic: '🐶' }),
+  // Zvířata z farmy (lekce Fun on the farm)
+  w('cat', 'kočka', 'zvirata', 2, { unit: 'farm', pic: '🐱' }),
+  w('dog', 'pes', 'zvirata', 2, { unit: 'farm', pic: '🐶' }),
+  w('horse', 'kůň', 'zvirata', 2, { unit: 'farm', pic: '🐴' }),
+  w('duck', 'kachna', 'zvirata', 2, { unit: 'farm', pic: '🦆' }),
+  w('cow', 'kráva', 'zvirata', 2, { unit: 'farm', pic: '🐄' }),
+  w('sheep', 'ovce', 'zvirata', 2, { unit: 'farm', pic: '🐑', plural: 'sheep' }),
+  w('goat', 'koza', 'zvirata', 2, { unit: 'farm', pic: '🐐' }),
+  w('spider', 'pavouk', 'zvirata', 2, { unit: 'farm', pic: '🕷️' }),
+  w('chicken', 'slepice', 'zvirata', 2, { unit: 'farm', pic: '🐔' }),
+  w('donkey', 'osel', 'zvirata', 2, { unit: 'farm' }),
+
+  // Jaký kdo je (lekce Fun on the farm)
+  w('happy', 'šťastný, veselý', 'vlastnosti', 2, { unit: 'farm', pic: '😀' }),
+  w('sad', 'smutný', 'vlastnosti', 2, { unit: 'farm', pic: '😢' }),
+  w('angry', 'naštvaný', 'vlastnosti', 2, { unit: 'farm', pic: '😠', an: true }),
+  w('funny', 'legrační', 'vlastnosti', 2, { unit: 'farm', pic: '🤪' }),
+  w('beautiful', 'krásný', 'vlastnosti', 2, { unit: 'farm' }),
+  w('ugly', 'ošklivý', 'vlastnosti', 2, { unit: 'farm', an: true }),
+
+  // Navíc ke zkoušce: další zvířata
   w('fish', 'ryba', 'zvirata', 3, { pic: '🐟', plural: 'fish' }),
   w('bird', 'pták', 'zvirata', 3, { pic: '🐦' }),
-  w('horse', 'kůň', 'zvirata', 3, { pic: '🐴' }),
-  w('duck', 'kachna', 'zvirata', 3, { pic: '🦆' }),
-  w('cow', 'kráva', 'zvirata', 3, { pic: '🐄' }),
-  w('sheep', 'ovce', 'zvirata', 3, { pic: '🐑', plural: 'sheep' }),
-  w('goat', 'koza', 'zvirata', 3, { pic: '🐐' }),
   w('frog', 'žába', 'zvirata', 3, { pic: '🐸' }),
   w('snake', 'had', 'zvirata', 3, { pic: '🐍' }),
-  w('spider', 'pavouk', 'zvirata', 3, { pic: '🕷️' }),
   w('mouse', 'myš', 'zvirata', 3, { pic: '🐭', plural: 'mice' }),
   w('tiger', 'tygr', 'zvirata', 3, { pic: '🐯' }),
   w('monkey', 'opice', 'zvirata', 3, { pic: '🐵' }),
@@ -114,7 +129,6 @@ export const WORDS: Word[] = [
   w('giraffe', 'žirafa', 'zvirata', 3, { pic: '🦒' }),
   w('crocodile', 'krokodýl', 'zvirata', 3, { pic: '🐊' }),
   w('zebra', 'zebra', 'zvirata', 3, { pic: '🦓' }),
-  w('chicken', 'slepice', 'zvirata', 3, { pic: '🐔' }),
 
   // Navíc: jídlo
   w('apple', 'jablko', 'jidlo', 3, { pic: '🍎', an: true }),
@@ -141,14 +155,29 @@ export const WORDS: Word[] = [
   w('plane', 'letadlo', 'hracky', 3, { pic: '✈️' }),
   w('bus', 'autobus', 'hracky', 3, { pic: '🚌', plural: 'buses' }),
 
-  // Navíc: tělo
-  w('hand', 'ruka (dlaň)', 'telo', 3, { pic: '✋' }),
-  w('foot', 'chodidlo', 'telo', 3, { pic: '🦶', plural: 'feet' }),
-  w('nose', 'nos', 'telo', 3, { pic: '👃' }),
-  w('ear', 'ucho', 'telo', 3, { pic: '👂', an: true }),
-  w('eye', 'oko', 'telo', 3, { pic: '👁️', an: true }),
-  w('mouth', 'pusa', 'telo', 3, { pic: '👄' }),
-  w('leg', 'noha', 'telo', 3, { pic: '🦵' }),
+  // Části těla (lekce All about us – na test)
+  w('head', 'hlava', 'telo', 1, { unit: 'body' }),
+  w('hair', 'vlasy', 'telo', 1, { unit: 'body', plural: 'hair' }),
+  w('face', 'obličej', 'telo', 1, { unit: 'body', pic: '🙂' }),
+  w('eye', 'oko', 'telo', 1, { unit: 'body', pic: '👁️', an: true }),
+  w('ear', 'ucho', 'telo', 1, { unit: 'body', pic: '👂', an: true }),
+  w('nose', 'nos', 'telo', 1, { unit: 'body', pic: '👃' }),
+  w('mouth', 'pusa', 'telo', 1, { unit: 'body', pic: '👄' }),
+  w('arm', 'paže', 'telo', 1, { unit: 'body', pic: '💪', an: true }),
+  w('hand', 'ruka (dlaň)', 'telo', 1, { unit: 'body', pic: '✋' }),
+  w('leg', 'noha', 'telo', 1, { unit: 'body', pic: '🦵' }),
+  w('foot', 'chodidlo', 'telo', 1, { unit: 'body', pic: '🦶', plural: 'feet' }),
+  w('body', 'tělo', 'telo', 2, { unit: 'body' }),
+  w('tail', 'ocas', 'telo', 2, { unit: 'body' }),
+
+  // Rodina (lekce All about us)
+  w('mom', 'maminka', 'rodina', 2, { unit: 'family', accept: ['mum', 'mother'] }),
+  w('dad', 'tatínek', 'rodina', 2, { unit: 'family', accept: ['father'] }),
+  w('brother', 'bratr', 'rodina', 2, { unit: 'family' }),
+  w('sister', 'sestra', 'rodina', 2, { unit: 'family' }),
+  w('grandma', 'babička', 'rodina', 2, { unit: 'family', pic: '👵', accept: ['granny', 'grandmother'] }),
+  w('grandpa', 'dědeček', 'rodina', 2, { unit: 'family', pic: '👴', accept: ['grandfather'] }),
+  w('baby', 'miminko', 'rodina', 2, { unit: 'family', pic: '👶', plural: 'babies' }),
 
   // Navíc: oblečení
   w('hat', 'klobouk', 'obleceni', 3, { pic: '👒' }),

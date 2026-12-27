@@ -16,7 +16,7 @@ function divide(a: number, b: number, hints: string[], explanation: string, diff
 }
 
 /** Nápověda k násobilce podle strategie (zdvojení, o jednu skupinu víc…). */
-function tableHints(a: number, b: number): string[] {
+export function tableHints(a: number, b: number): string[] {
   if (b === 1 || a === 1) return ['Jedna skupina – kolik v ní je?'];
   if (a === 10 || b === 10) return ['Násobit deseti je snadné: připiš k číslu nulu.'];
   if (a === 5 || b === 5) {

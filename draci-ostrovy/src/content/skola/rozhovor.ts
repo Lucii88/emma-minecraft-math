@@ -42,7 +42,7 @@ function color(rng: Rng): ChoiceSpec {
 const NOT_A = ['paper', 'bread', 'milk', 'chocolate', 'teacher', 'glasses', 'sun', 'cake'];
 
 function whatsThis(rng: Rng, level: number): ChoiceSpec {
-  const ok = (x: typeof WORDS[number]) => !!x.pic && x.topic !== 'cisla' && !NOT_A.includes(x.en) && (level >= 3 || x.level <= 2 || x.topic === 'hracky');
+  const ok = (x: typeof WORDS[number]) => !!x.pic && x.topic !== 'cisla' && x.topic !== 'vlastnosti' && !NOT_A.includes(x.en) && (level >= 3 || x.level <= 2 || x.topic === 'hracky');
   const w = pickWord(rng, level, ok);
   const wrong = sameTopic(rng, w, 2, ok);
   const say = (x: typeof w) => `It's ${article(x)} ${x.en}.`;

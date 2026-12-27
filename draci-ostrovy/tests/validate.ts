@@ -8,6 +8,7 @@ import { BODY_REGIONS } from '../src/core/types';
 import { matchesSay, normSpeech } from '../src/core/saymatch';
 import { THINGS, allSwitchStates, batteryShorted, bulbsOf, litBulbs, netSize, solveSwitches, switchesOf, traceWires } from '../src/core/circuit';
 import type { CircuitPart } from '../src/core/types';
+import { HOUBA_FOTO } from '../src/content/svet/houbyFoto';
 
 /** Jména a pojmy z filmů, které nesmí být v kódu (veřejný repozitář). */
 export const FORBIDDEN_WORDS = [
@@ -100,6 +101,21 @@ export function validateVisual(v: Visual, where: string): string[] {
       if (!allowed.includes(v.where)) errors.push(`${where}: ${v.where} u ${v.ref} se nedá nakreslit`);
       if (!v.thing.trim()) errors.push(`${where}: chybí věc`);
       if (v.ask && CZECH.test(v.ask)) errors.push(`${where}: česká diakritika v anglické otázce`);
+      break;
+    }
+    case 'houby': {
+      if (v.species.length < 1 || v.species.length > 3) errors.push(`${where}: ${v.species.length} hub (povoleno 1–3)`);
+      if (new Set(v.species).size !== v.species.length) errors.push(`${where}: stejná houba dvakrát`);
+      if (v.labels && v.labels.length !== v.species.length) errors.push(`${where}: popisky neodpovídají houbám`);
+      if (v.mark && v.species.length !== 1) errors.push(`${where}: šipka jde jen u jedné houby`);
+      if (v.foto) {
+        if (v.foto.length !== v.species.length) errors.push(`${where}: fotky neodpovídají houbám`);
+        if (v.mark || v.ground) errors.push(`${where}: šipka a zem jdou jen u kresby`);
+        v.foto.forEach((n, i) => {
+          const s = v.species[i];
+          if (s && !HOUBA_FOTO[s][n]) errors.push(`${where}: ${s} nemá fotku ${n}`);
+        });
+      }
       break;
     }
     case 'circuit': {

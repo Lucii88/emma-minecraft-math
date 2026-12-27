@@ -3,6 +3,7 @@
 // kolem 45 %), bez opakování nedávných úloh.
 
 import { ISLANDS, SKILL_BY_ID, islandsFor, skillsOf } from '../content';
+import { NA_TEST, type NaTest } from '../content/natest';
 import { skillReady } from './caps';
 import { createRng, randomSeed } from './rng';
 import { genderItem } from './gender';
@@ -54,9 +55,11 @@ function closedSkills(profile: Profile, island: IslandId): SkillDef[] {
 
 /** Dovednost k rozvoji: nové a málo procvičené mají přednost, pak ty
  *  nejdéle neviděné. Náhoda zajišťuje pestrost. */
-export function pickGrowthSkill(profile: Profile, island: IslandId, seed = randomSeed()): SkillDef {
+export function pickGrowthSkill(profile: Profile, island: IslandId, seed = randomSeed(), only?: readonly string[]): SkillDef {
   const rng = createRng(seed);
-  const skills = closedSkills(profile, island);
+  const all = closedSkills(profile, island);
+  const focused = only ? all.filter((s) => only.includes(s.id)) : [];
+  const skills = focused.length ? focused : all;
   const now = Date.now();
   const weights = skills.map((s) => {
     const st = profile.skills[s.id];
@@ -85,32 +88,65 @@ export function pickReviewSkills(profile: Profile, island: IslandId, k = 2): Ski
 }
 
 /** Mise na školním ostrově: nová nebo dlouho neviděná dovednost, střídaná
- *  s opakováním jiné (rozložené opakování před testem a zkouškou). */
-function schoolMission(profile: Profile): Mission {
-  const growth = pickGrowthSkill(profile, 'skola');
-  const review = pickReviewSkills(profile, 'skola', 1)[0];
+ *  s opakováním jiné (rozložené opakování před testem a zkouškou). Před
+ *  testem jen z dovedností na test. */
+function schoolMission(profile: Profile, test?: NaTest): Mission {
+  const only = test ? testSkills(profile, test) : undefined;
+  const growth = pickGrowthSkill(profile, 'skola', randomSeed(), only);
+  const review = only ? pickGrowthSkill(profile, 'skola', randomSeed(), only.filter((id) => id !== growth.id)) : pickReviewSkills(profile, 'skola', 1)[0];
   const skillIds = review && review.id !== growth.id ? [growth.id, review.id] : [growth.id];
-  return { kind: 'growth', island: 'skola', skillIds, count: MISSION_LENGTH, pTarget: 0.75, title: 'Angličtina' };
+  return { kind: 'growth', island: 'skola', skillIds, count: MISSION_LENGTH, pTarget: 0.75, title: test?.title ?? 'Angličtina' };
+}
+
+/** Místní datum RRRR-MM-DD. */
+export function localDate(now: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+/** Dovednosti testu, které hráč může hrát. */
+function testSkills(profile: Profile, test: NaTest): string[] {
+  const ok = new Set(closedSkills(profile, test.island).map((s) => s.id));
+  return test.skillIds.filter((id) => ok.has(id));
+}
+
+/** Testy, na které se teď cvičí: do dne testu včetně, jen na ostrovech
+ *  hráče. Seřazené od nejbližšího. */
+export function activeTests(profile: Profile, now = new Date()): NaTest[] {
+  const today = localDate(now);
+  const islands = availableIslands(profile);
+  return NA_TEST.filter((t) => today <= t.until && islands.includes(t.island) && testSkills(profile, t).length > 0).sort((a, b) => a.until.localeCompare(b.until));
+}
+
+function testMission(profile: Profile, test: NaTest): Mission {
+  return { kind: 'growth', island: test.island, skillIds: testSkills(profile, test), count: MISSION_LENGTH, pTarget: 0.75, title: test.title };
 }
 
 /** Dnešní let: rozvoj na nejdéle nenavštíveném ostrově, opakování na
  *  dalším a třetí mise podle volby dítěte. Se zapnutým školním ostrovem je
- *  první misí angličtina a místo opakování jiného ostrova. */
-export function planDay(profile: Profile): Mission[] {
+ *  první misí angličtina a místo opakování jiného ostrova. Před testem ve
+ *  škole (NA_TEST) jde mise na test místo rozvoje – u více testů se
+ *  střídají po dnech. */
+export function planDay(profile: Profile, now = new Date()): Mission[] {
   const available = availableIslands(profile);
+  const tests = activeTests(profile, now);
+  const schoolTest = tests.find((t) => t.island === 'skola');
+  const others = tests.filter((t) => t.island !== 'skola');
+  const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / DAY);
+  const test = others.length ? testMission(profile, others[day % others.length]!) : null;
   const islands = available.filter((i) => i !== 'skola').sort((a, b) => lastActivity(profile, a) - lastActivity(profile, b));
-  const growthIsland = islands[0];
+  // Mise na test už jeden ostrov procvičí – rozvoj ať je jinde.
+  const growthIsland = islands.find((i) => i !== test?.island) ?? islands[0];
   const reviewIsland = islands[1] ?? islands[0];
   const growth = pickGrowthSkill(profile, growthIsland);
   const growthMission: Mission = { kind: 'growth', island: growthIsland, skillIds: [growth.id], count: MISSION_LENGTH, pTarget: 0.72, title: growth.name };
   const choice: Mission = { kind: 'choice', island: islands[2] ?? growthIsland, skillIds: [], count: MISSION_LENGTH, pTarget: 0.72, title: 'Podle tebe' };
+  const review: Mission = { kind: 'review', island: reviewIsland, skillIds: pickReviewSkills(profile, reviewIsland).map((s) => s.id), count: MISSION_LENGTH, pTarget: 0.82, title: 'Opakování' };
   const missions: Mission[] = available.includes('skola')
-    ? [schoolMission(profile), growthMission, choice]
-    : [
-        growthMission,
-        { kind: 'review', island: reviewIsland, skillIds: pickReviewSkills(profile, reviewIsland).map((s) => s.id), count: MISSION_LENGTH, pTarget: 0.82, title: 'Opakování' },
-        choice,
-      ];
+    ? [schoolMission(profile, schoolTest), test ?? growthMission, choice]
+    : test
+      ? [test, growthMission, choice]
+      : [growthMission, review, choice];
   return missions.slice(0, Math.max(1, Math.min(3, profile.settings.missions)));
 }
 

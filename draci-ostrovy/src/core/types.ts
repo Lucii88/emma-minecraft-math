@@ -130,6 +130,23 @@ export interface WireTile {
 }
 
 // ---------------------------------------------------------------------------
+// Houby (Ostrov světa)
+
+export type HoubaId =
+  | 'muchomurka-cervena'
+  | 'muchomurka-zelena'
+  | 'muchomurka-tygrovana'
+  | 'hrib-satan'
+  | 'lysohlavka'
+  | 'hrib'
+  | 'bedla'
+  | 'liska'
+  | 'klouzek';
+
+/** Části houby, na které může ukázat šipka. */
+export type HoubaPart = 'klobouk' | 'tren' | 'lupeny' | 'rourky' | 'listy' | 'prsten' | 'pochva' | 'podhoubi';
+
+// ---------------------------------------------------------------------------
 // Mřížka (Vynálezecká dílna, mapy)
 
 /** Krok letu po mřížce: nahoru, dolů, doleva, doprava. Na mapě je sever
@@ -229,6 +246,10 @@ export type Visual =
    *  `ask` = anglická otázka nad obrázkem (přečte se sama). */
   | { type: 'place'; thing: string; ref: 'box' | 'desk'; where: 'in' | 'on' | 'under' | 'next'; ask?: string }
   | { type: 'big'; text: string }
+  /** Houby: jeden druh (případně se šipkou na část `mark` a se zemí
+   *  a podhoubím `ground`), nebo víc druhů vedle sebe s popisky A, B, C. */
+  /** Houby: kresba, nebo s `foto` fotka (index do HOUBA_FOTO pro každý druh). */
+  | { type: 'houby'; species: HoubaId[]; labels?: string[]; mark?: HoubaPart; ground?: boolean; foto?: number[] }
   /** Elektrický obvod s baterkou (jeden, nebo víc vedle sebe s popisky A, B, C). */
   | { type: 'circuit'; nets: CircuitPart[]; labels?: string[] }
   /** Skládačka drátů: dlaždice po řádcích. */
