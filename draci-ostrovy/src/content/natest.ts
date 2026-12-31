@@ -12,10 +12,13 @@ export interface NaTest {
   skillIds: string[];
   /** Poslední den cvičení (den testu), RRRR-MM-DD, místní čas. */
   until: string;
+  /** Počet úloh mise (výchozí 5). */
+  count?: number;
 }
 
 export const NA_TEST: NaTest[] = [
   { title: 'Houby na test', island: 'svet', skillIds: ['svet.houby'], until: '2027-01-07' },
-  { title: 'Slovíčka na test', island: 'skola', skillIds: ['skola.slovicka', 'skola.poslech', 'skola.napis', 'skola.poskladej'], until: '2027-01-12' },
+  // Slovíčka: učení po krocích (skola/uceni.ts) – nejdřív naučit, pak zkoušet.
+  { title: 'Slovíčka na test', island: 'skola', skillIds: ['skola.uceni'], until: '2027-01-12', count: 8 },
   { title: 'Násobilka a závorky', island: 'cisla', skillIds: ['cisla.nasobilka', 'cisla.zavorky'], until: '2027-01-31' },
 ];

@@ -3,8 +3,9 @@
 import { create } from 'zustand';
 import { CARDS, ISLANDS, MISSIONS, SKILL_BY_ID, TRICKS, islandOf } from '../content';
 import { masteredLevels, scoreOf, updateState } from './model';
+import { advance } from './words';
 import { gx, type Gender } from './gender';
-import { MISSION_LENGTH, missionForSkill, nextItem, pickGrowthSkill, planDay, stateOf, type Mission } from './planner';
+import { MISSION_LENGTH, activeTests, missionForSkill, nextItem, pickGrowthSkill, planDay, stateOf, type Mission } from './planner';
 import {
   appendEvent,
   defaultProfile,
@@ -284,7 +285,9 @@ export const useGame = create<GameState>((set, get) => ({
   chooseIsland: (island) => {
     const { run, profile } = get();
     if (!run) return;
-    const skill = pickGrowthSkill(profile, island);
+    // Školní ostrov před testem: i volná mise učí slovíčka na test.
+    const test = island === 'skola' ? activeTests(profile).find((t) => t.island === 'skola') : undefined;
+    const skill = pickGrowthSkill(profile, island, undefined, test?.skillIds);
     const missions = run.missions.slice();
     missions[run.mIndex] = { ...missions[run.mIndex], island, skillIds: [skill.id], title: skill.name };
     const updated: Run = { ...run, missions, iIndex: 0, attempts: 0, hints: 0, itemStart: Date.now(), missionGains: [] };
@@ -357,6 +360,12 @@ export const useGame = create<GameState>((set, get) => ({
       }
     } else if (extra.text) {
       profile = journal(profile, 'story', `Tvůj text: „${extra.text.slice(0, 80)}${extra.text.length > 80 ? '…' : ''}“`);
+    }
+
+    // Učení slovíček: krok výš nebo níž na žebříku slova.
+    if (item.learn && outcome !== 'open') {
+      const words = profile.words ?? {};
+      profile = { ...profile, words: { ...words, [item.learn.word]: advance(item.learn.word, words[item.learn.word], outcome, now) } };
     }
 
     const recent = [...(profile.recent[skill.id] ?? []), item.id].slice(-40);

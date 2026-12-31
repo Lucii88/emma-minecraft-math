@@ -3,8 +3,10 @@
 // Starší lekce zůstávají na opakování. Úroveň 3 je navíc nad rámec školy
 // (příprava na dětskou zkoušku Cambridge Pre A1 Starters).
 //
-// Pravidla obsahu: americká angličtina (color, gray, eraser – škola je
-// americká), britské tvary se při psaní uznají také; malá písmena,
+// Pravidla obsahu: americká angličtina (color, gray – škola je americká),
+// britské tvary se při psaní uznají také. Výjimka: slovo ze školního
+// seznamu na test platí tak, jak je v seznamu (rubber; eraser se uzná);
+// malá písmena,
 // žádná jména ani údaje konkrétních lidí, škol či tříd.
 
 export type Topic = 'barvy' | 'cisla' | 'trida' | 'zvirata' | 'jidlo' | 'hracky' | 'telo' | 'obleceni' | 'domov' | 'rodina' | 'vlastnosti';
@@ -84,7 +86,6 @@ export const WORDS: Word[] = [
   w('desk', 'lavice', 'trida', 1, { unit: 'school' }),
   w('pencil case', 'penál', 'trida', 1, { unit: 'school' }),
   w('rubber', 'guma', 'trida', 1, { unit: 'school', accept: ['eraser'] }),
-  w('eraser', 'guma', 'trida', 2, { unit: 'school', accept: ['rubber'], an: true }),
   w('teacher', 'učitel / učitelka', 'trida', 1, { unit: 'school', pic: '🧑‍🏫' }),
   w('classroom', 'třída (místnost)', 'trida', 2, { unit: 'school' }),
   w('board', 'tabule', 'trida', 2, { unit: 'school' }),

@@ -1090,6 +1090,18 @@ h3 {
   transform: scale(1.2);
 }
 
+/* Delší mise (8 úloh) se na telefonu musí vejít vedle nadpisu. */
+@media (max-width: 420px) {
+  .progress {
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .progress .dot {
+    width: 12px;
+    height: 12px;
+  }
+}
+
 .item {
   display: flex;
   flex-direction: column;
@@ -3610,4 +3622,54 @@ h3 {
     max-width: 128px;
     font-size: 0.55rem;
   }
+}
+
+/* ---------- Učení slovíček: nové slovo ---------- */
+
+.word-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.word-show {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  font-family: 'Baloo 2', system-ui, sans-serif;
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.word-letter {
+  display: inline-block;
+  min-width: 0.62em;
+  padding: 0 0.06em 0.04em;
+  border-bottom: 3px solid rgb(43 45 66 / 18%);
+  text-align: center;
+}
+.word-gap {
+  display: inline-block;
+  width: 0.5em;
+}
+.word-cs {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 1.05rem;
+}
+@media (max-width: 420px) {
+  .word-show {
+    font-size: 2rem;
+  }
+}
+.words-progress {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgb(43 45 66 / 10%);
+}
+.words-progress p {
+  margin: 0 0 4px;
 }

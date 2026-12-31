@@ -91,7 +91,8 @@ export function validateVisual(v: Visual, where: string): string[] {
       break;
     case 'english': {
       if (!v.say.trim()) errors.push(`${where}: anglický poslech bez textu`);
-      if (CZECH.test(v.say) || (v.text && CZECH.test(v.text))) errors.push(`${where}: v angličtině je česká diakritika („${v.text ?? v.say}“)`);
+      if (CZECH.test(v.say) || (v.text && CZECH.test(v.text)) || (v.show && CZECH.test(v.show))) errors.push(`${where}: v angličtině je česká diakritika („${v.show ?? v.text ?? v.say}“)`);
+      if (v.cs !== undefined && !v.show) errors.push(`${where}: český význam jen u nového slova`);
       if (/_/.test(v.say)) errors.push(`${where}: hlas by přečetl podtržítko`);
       if (v.text && /_/.test(v.text) && !/…/.test(v.say)) errors.push(`${where}: mezera v textu bez pauzy v hlase`);
       break;
