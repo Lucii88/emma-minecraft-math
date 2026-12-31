@@ -7,6 +7,7 @@ import { levelLabel } from '../../core/planner';
 import { exportAll, importAll, loadEvents, wipeAll, type Profile } from '../../core/storage';
 import { PAUSE, englishVoiceName, hasCzechVoice, hasEnglishVoice, hasVoiceClips, speakEnglish, spellOut, voiceName } from '../../core/speech';
 import { EN_VOICE_TEST } from '../../content/skola/hlas';
+import { learnSummary } from '../../content/skola/uceni';
 import { caps } from '../../core/caps';
 import type { AnswerEvent } from '../../core/types';
 import { Icon } from '../components/Bits';
@@ -219,6 +220,31 @@ function Advantage({ value }: { value: number }) {
   return <span className={`adv adv-${value >= 1 ? 'up' : value >= 0 ? 'mid' : 'down'}`}>{label}</span>;
 }
 
+/** Učení slovíček na test: která slova umí, která se učí a která ještě nezačala. */
+function WordsProgress({ words, t }: { words: Profile['words']; t: (text: string) => string }) {
+  const { umi, uci, nove } = learnSummary(words);
+  if (!umi.length && !uci.length) return <p className="muted small">{t('Slovíčka na test: zatím {nezačala|nezačal} (učí se v misi Slovíčka na test).')}</p>;
+  return (
+    <div className="words-progress small">
+      <p>
+        <strong>Slovíčka na test:</strong> umí zpaměti {umi.length} z {umi.length + uci.length + nove.length} · učí se {uci.length} · {t('ještě {nezačala|nezačal}')} {nove.length}
+      </p>
+      {umi.length > 0 && (
+        <p lang="en">
+          <span className="muted">Umí: </span>
+          {umi.join(', ')}
+        </p>
+      )}
+      {uci.length > 0 && (
+        <p lang="en">
+          <span className="muted">Učí se: </span>
+          {uci.join(', ')}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function RadarView({ view: { profile, radar, t } }: { view: View }) {
   return (
     <div className="radar">
@@ -300,6 +326,7 @@ function RadarView({ view: { profile, radar, t } }: { view: View }) {
               ))}
             </tbody>
           </table>
+          {island.id === 'skola' && <WordsProgress words={profile.words} t={t} />}
         </div>
       ))}
 

@@ -47,7 +47,29 @@ export function EnglishSpeak({ text, auto = false, big = false, children }: { te
   );
 }
 
-function EnglishView({ say, text, pic, auto }: Extract<Visual, { type: 'english' }>) {
+/** Nové slovíčko: velké psané slovo, poslech a český význam. */
+function WordCard({ say, show, cs, pic, auto }: Extract<Visual, { type: 'english' }> & { show: string }) {
+  return (
+    <div className="en-wrap">
+      {pic && (
+        <div className="en-pic" aria-hidden>
+          {pic}
+        </div>
+      )}
+      <div className="en-card word-card">
+        <p className="word-show" lang="en" aria-label={show}>
+          {[...show].map((c, i) => (c === ' ' ? <span key={i} className="word-gap" /> : <span key={i} className="word-letter">{c}</span>))}
+        </p>
+        {cs && <p className="word-cs">{cs}</p>}
+        <EnglishSpeak text={say} auto={auto} />
+      </div>
+    </div>
+  );
+}
+
+function EnglishView(v: Extract<Visual, { type: 'english' }>) {
+  const { say, text, pic, auto, show } = v;
+  if (show) return <WordCard {...v} show={show} />;
   return (
     <div className="en-wrap">
       {pic && (

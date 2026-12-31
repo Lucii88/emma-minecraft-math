@@ -7,7 +7,7 @@
 
 import { createStore, get, set, del } from 'idb-keyval';
 import type { Gender } from './gender';
-import type { AnswerEvent, IslandId, SkillState } from './types';
+import type { AnswerEvent, IslandId, SkillState, WordProgress } from './types';
 
 export interface DragonLook {
   body: string;
@@ -67,6 +67,8 @@ export interface Profile {
   best: Record<string, number>;
   /** Splněné společné mise s rodičem: id mise → kdy. */
   missionsDone: Record<string, number>;
+  /** Učení slovíček: pokrok u každého slova (anglicky → stav). */
+  words?: Record<string, WordProgress>;
   sessions: number;
   totalAnswers: number;
 }

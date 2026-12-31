@@ -93,9 +93,10 @@ export function pickReviewSkills(profile: Profile, island: IslandId, k = 2): Ski
 function schoolMission(profile: Profile, test?: NaTest): Mission {
   const only = test ? testSkills(profile, test) : undefined;
   const growth = pickGrowthSkill(profile, 'skola', randomSeed(), only);
-  const review = only ? pickGrowthSkill(profile, 'skola', randomSeed(), only.filter((id) => id !== growth.id)) : pickReviewSkills(profile, 'skola', 1)[0];
+  const rest = only?.filter((id) => id !== growth.id);
+  const review = rest ? (rest.length ? pickGrowthSkill(profile, 'skola', randomSeed(), rest) : undefined) : pickReviewSkills(profile, 'skola', 1)[0];
   const skillIds = review && review.id !== growth.id ? [growth.id, review.id] : [growth.id];
-  return { kind: 'growth', island: 'skola', skillIds, count: MISSION_LENGTH, pTarget: 0.75, title: test?.title ?? 'Angličtina' };
+  return { kind: 'growth', island: 'skola', skillIds, count: test?.count ?? MISSION_LENGTH, pTarget: 0.75, title: test?.title ?? 'Angličtina' };
 }
 
 /** Místní datum RRRR-MM-DD. */
@@ -119,7 +120,7 @@ export function activeTests(profile: Profile, now = new Date()): NaTest[] {
 }
 
 function testMission(profile: Profile, test: NaTest): Mission {
-  return { kind: 'growth', island: test.island, skillIds: testSkills(profile, test), count: MISSION_LENGTH, pTarget: 0.75, title: test.title };
+  return { kind: 'growth', island: test.island, skillIds: testSkills(profile, test), count: test.count ?? MISSION_LENGTH, pTarget: 0.75, title: test.title };
 }
 
 /** Dnešní let: rozvoj na nejdéle nenavštíveném ostrově, opakování na
@@ -168,6 +169,8 @@ export function nextItem(profile: Profile, mission: Mission, index: number, seed
   // Mluvení, které mezitím přestalo fungovat, nahradí příbuzná dovednost.
   const skill = skillReady(planned, profile.settings) || !planned.fallback ? planned : SKILL_BY_ID[planned.fallback];
   const skillId = skill.id;
+  // Učení slovíček: úlohu vybírá dovednost podle pokroku u slov.
+  if (skill.generateFor) return genderItem(skill.generateFor({ words: profile.words ?? {}, recent: profile.recent[skillId] ?? [], now: Date.now() }, rng), profile.gender);
   const state = stateOf(profile, skillId);
   // Vstupní let: prvních pár úloh nové dovednosti je o něco náročnějších,
   // aby odhad rychle našel skutečnou úroveň.

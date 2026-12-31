@@ -241,7 +241,8 @@ export type Visual =
    *  s reproduktorem), `text` se ukáže (u čistého poslechu chybí), `pic` =
    *  obrázek (emoji) nad textem. `auto` = přečte se samo, jakmile se úloha
    *  objeví. */
-  | { type: 'english'; say: string; text?: string; pic?: string; auto?: boolean }
+  /** Anglický poslech. `show` = slovo velkým písmem (učení slovíček), `cs` = český význam pod ním. */
+  | { type: 'english'; say: string; text?: string; pic?: string; auto?: boolean; show?: string; cs?: string }
   /** Kde to je: věc (emoji) v krabici, na ní, pod lavicí nebo vedle.
    *  `ask` = anglická otázka nad obrázkem (přečte se sama). */
   | { type: 'place'; thing: string; ref: 'box' | 'desk'; where: 'in' | 'on' | 'under' | 'next'; ask?: string }
@@ -316,6 +317,32 @@ export interface Item {
   /** Anglické slovo nebo věta, kterou si dítě po odpovědi může poslechnout
    *  (správná výslovnost vedle správného zápisu). */
   sayAfter?: string;
+  /** Učení slovíček: které slovo a který krok žebříku úloha procvičuje. */
+  learn?: { word: string; step: LearnStep };
+}
+
+/** Kroky žebříku slovíčka: seznámení s opisem → poznat psané slovo →
+ *  složit z písmen (jen delší slova) → napsat zpaměti. */
+export type LearnStep = 'opis' | 'poznej' | 'sloz' | 'zpameti';
+
+/** Kam se hráč u slovíčka dostal: `stage` = index dalšího kroku žebříku
+ *  (rovná se počtu kroků = umí), `last` = kdy ho viděl naposledy. */
+export interface WordProgress {
+  stage: number;
+  last: number;
+  /** Kolikrát ho procvičoval a kolikrát se spletl. */
+  n: number;
+  wrong: number;
+  /** Kolikrát napoprvé správně (prodlužuje pauzu mezi opakováními). */
+  ok?: number;
+}
+
+/** Co dovednost s vlastním výběrem úloh potřebuje vědět o hráči. */
+export interface LearnContext {
+  words: Record<string, WordProgress>;
+  /** Id nedávných úloh této dovednosti (poslední na konci). */
+  recent: string[];
+  now: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -349,6 +376,9 @@ export interface SkillDef {
   fallback?: string;
   /** Vygeneruje úlohu dané úrovně. Musí být deterministická pro dané rng. */
   generate: (level: Level, rng: Rng) => Item;
+  /** Úloha podle pokroku hráče (učení slovíček). Plánovač ji použije místo
+   *  `generate`; `generate` zůstává pro kontroly a ukázky. */
+  generateFor?: (ctx: LearnContext, rng: Rng) => Item;
 }
 
 /** Karta znalostí do Knihy draků. Odemkne se, když hráčka v dovednosti

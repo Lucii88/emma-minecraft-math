@@ -8,8 +8,10 @@ import { jaMeSkill, kdeSkill, tohleSkill } from './gramatika';
 import { poslechSkill, rekniToSkill } from './slovicka';
 import { mluveniSkill } from './mluveni';
 import { rozhovorSkill } from './rozhovor';
+import { uceniSkill } from './uceni';
 
 export const skills: SkillDef[] = [
+  uceniSkill,
   poslechSkill,
   rekniToSkill,
   poskladejSkill,
